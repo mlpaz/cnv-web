@@ -37,7 +37,7 @@ En console.cloud.google.com → Credentials → OAuth Client ID (Web). Redirect 
 | --- | --- |
 | `/` | Buscador (nombre, provincia, modalidad, cerca mío + radio) con mapa |
 | `/facilitadores/[slug]` | Perfil público |
-| `/backoffice/login` | Login (email/contraseña o Google). No está enlazado en el header |
+| `/backoffice/login` | Login (email/contraseña o Google). En el header: botón «Soy facilitador/a» |
 | `/sumate` | Solicitud para sumarse (crea la cuenta si hace falta) y su estado |
 | `/panel`, `/panel/talleres` | Backoffice del facilitador |
 | `/admin/solicitudes` | Revisión de solicitudes (admins) |

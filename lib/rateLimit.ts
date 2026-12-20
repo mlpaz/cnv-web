@@ -13,6 +13,8 @@ export const RATE_LIMIT = {
   login: { limit: 10, windowMs: 15 * 60 * 1000 },
   /** Solicitudes para sumarse, por IP o usuario. */
   apply: { limit: 5, windowMs: 60 * 60 * 1000 },
+  /** Cambios de contraseña (incluye intentos con la actual mal), por usuario. */
+  password: { limit: 8, windowMs: 15 * 60 * 1000 },
   /** Subida de fotos, por usuario. */
   upload: { limit: 20, windowMs: 60 * 60 * 1000 },
 } as const

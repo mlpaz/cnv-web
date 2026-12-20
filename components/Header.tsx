@@ -1,9 +1,11 @@
 import Link from 'next/link'
+import { HeartHandshake } from 'lucide-react'
 import BrandLogo from '@/components/BrandLogo'
 import UserMenuClient from '@/components/UserMenuClient'
 import { getUser } from '@/lib/auth-helpers'
 import { isAdminUser, isFacilitatorUser } from '@/lib/roles'
 import { SITE_NAME, SITE_TAGLINE } from '@/lib/constants'
+import { LOGIN_PATH } from '@/lib/routes'
 import { getProfileByUserId } from '@/db/facilitators/repository'
 import { countPendingApplications } from '@/db/applications/repository'
 
@@ -44,18 +46,24 @@ export default async function Header() {
                 </Link>
               </li>
             )}
-            {/* El login no se enlaza desde la navegación pública (está en /backoffice/login). */}
-            {user && (
-              <li>
+            <li>
+              {user ? (
                 <UserMenuClient
                   displayName={displayName}
                   isFacilitator={isFacilitator}
                   isAdmin={isAdmin}
                   pendingCount={pendingCount}
                   profileSlug={profile?.slug ?? null}
+                  email={user.email}
+                  hasPassword={!!user.passwordHash}
                 />
-              </li>
-            )}
+              ) : (
+                // Acceso al backoffice para facilitadores (y admins).
+                <Link className="nav-link bg-primary-container px-4 text-on-primary-container" href={LOGIN_PATH}>
+                  <HeartHandshake size={18} aria-hidden /> Soy facilitador/a
+                </Link>
+              )}
+            </li>
           </ul>
         </nav>
       </div>

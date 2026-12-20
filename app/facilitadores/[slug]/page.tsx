@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
-import { ExternalLink, FolderOpen, Globe, Mail, MapPin } from 'lucide-react'
+import { ExternalLink, FolderOpen, Mail, MapPin } from 'lucide-react'
+import SocialIcon from '@/components/SocialIcon'
 import ActivitySchedule from '@/components/ActivitySchedule'
 import { sortByNextOccurrence } from '@/lib/schedule'
 import FacilitatorAvatar from '@/components/FacilitatorAvatar'
@@ -143,14 +144,14 @@ export default async function FacilitatorProfilePage({ params }: { params: Promi
                 {profile.contactEmail && (
                   <li>
                     <a className="nav-link -mx-2" href={`mailto:${profile.contactEmail}`}>
-                      <Mail size={16} aria-hidden /> {profile.contactEmail}
+                      <Mail size={18} aria-hidden className="shrink-0" /> {profile.contactEmail}
                     </a>
                   </li>
                 )}
                 {socials.map((s) => (
                   <li key={s.key}>
                     <a className="nav-link -mx-2" href={profile[s.key]!} target="_blank" rel="noopener noreferrer nofollow">
-                      <Globe size={16} aria-hidden /> {s.label}
+                      <SocialIcon network={s.key} /> {s.label}
                     </a>
                   </li>
                 ))}

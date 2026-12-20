@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { signOut } from 'next-auth/react'
-import { ChevronDown, LayoutDashboard, LogOut, ShieldCheck, UserRound, UserPlus } from 'lucide-react'
+import { ChevronDown, KeyRound, LayoutDashboard, LogOut, ShieldCheck, UserRound, UserPlus } from 'lucide-react'
+import ChangePasswordDialog from '@/components/ChangePasswordDialog'
 
 type Props = {
   displayName: string
@@ -11,10 +12,14 @@ type Props = {
   isAdmin: boolean
   pendingCount: number
   profileSlug: string | null
+  email: string
+  hasPassword: boolean
 }
 
-export default function UserMenuClient({ displayName, isFacilitator, isAdmin, pendingCount, profileSlug }: Props) {
+export default function UserMenuClient({ displayName, isFacilitator, isAdmin, pendingCount, profileSlug, email, hasPassword }: Props) {
   const [open, setOpen] = useState(false)
+  // Fuera del desplegable: el menú se cierra al elegir, el pop-up queda abierto.
+  const [passwordOpen, setPasswordOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -77,11 +82,15 @@ export default function UserMenuClient({ displayName, isFacilitator, isAdmin, pe
               {pendingCount > 0 && <span className="chip chip--primary ml-auto">{pendingCount}</span>}
             </Link>
           )}
+          <button role="menuitem" type="button" className={`${item} w-full`} onClick={() => setPasswordOpen(true)}>
+            <KeyRound size={16} aria-hidden /> {hasPassword ? 'Cambiar contraseña' : 'Crear contraseña'}
+          </button>
           <button role="menuitem" type="button" className={`${item} w-full`} onClick={() => signOut({ callbackUrl: '/' })}>
             <LogOut size={16} aria-hidden /> Cerrar sesión
           </button>
         </div>
       )}
+      <ChangePasswordDialog open={passwordOpen} onClose={() => setPasswordOpen(false)} hasPassword={hasPassword} email={email} />
     </div>
   )
 }

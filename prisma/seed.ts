@@ -1,7 +1,12 @@
 /**
- * Datos de prueba para desarrollo local: facilitadores ficticios (emails
- * @ejemplo.com, sin contraseña) y una solicitud pendiente. No correr en producción.
  *   pnpm db:seed
+ *
+ * 1. Admin (cualquier base): si están SEED_ADMIN_EMAIL y SEED_ADMIN_PASSWORD en
+ *    .env.local, crea o actualiza esa cuenta como ADMIN. La contraseña nunca va
+ *    en el código: solo en .env.local (no se sube a git) y en la base como hash.
+ * 2. Datos de prueba (solo base local): facilitadores ficticios @ejemplo.com con
+ *    contraseña "demo12345" y una solicitud pendiente. Nunca se cargan en una base
+ *    remota (Supabase, producción): esa contraseña es pública en el repo.
  */
 import { config } from 'dotenv'
 config({ path: '.env.local' })
@@ -36,11 +41,43 @@ function weeklySessions(firstDate: string, count: number, start: string, end: st
 /** Contraseña de todas las cuentas @ejemplo.com del seed. */
 const DEMO_PASSWORD = 'demo12345'
 
+/** true si DATABASE_URL apunta a esta máquina (el Postgres de docker-compose). */
+function isLocalDatabase() {
+  try {
+    const host = new URL(process.env.DATABASE_URL ?? '').hostname
+    return host === 'localhost' || host === '127.0.0.1' || host === '::1'
+  } catch {
+    return false
+  }
+}
+
 async function main() {
-  if (process.env.NODE_ENV === 'production') throw new Error('El seed es solo para desarrollo.')
   const { default: prisma } = await import('../lib/prisma')
   const { slugify } = await import('../lib/slug')
   const { hashPassword } = await import('../lib/password')
+
+  // 1. Admin desde .env.local
+  const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase()
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD
+  if (adminEmail && adminPassword) {
+    if (adminPassword.length < 8) throw new Error('SEED_ADMIN_PASSWORD debe tener al menos 8 caracteres.')
+    const hash = await hashPassword(adminPassword)
+    await prisma.user.upsert({
+      where: { email: adminEmail },
+      create: { email: adminEmail, role: 'ADMIN', passwordHash: hash },
+      update: { role: 'ADMIN', passwordHash: hash },
+    })
+    console.log(`✔ Admin: ${adminEmail}`)
+  } else {
+    console.log('· Sin SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD: no se crea admin (también podés usar pnpm create-admin).')
+  }
+
+  // 2. Datos de prueba: solo en la base local
+  if (!isLocalDatabase() || process.env.NODE_ENV === 'production') {
+    console.log('· Base remota: no se cargan datos de prueba.')
+    await prisma.$disconnect()
+    return
+  }
   // Contraseña de las cuentas de prueba (solo base local).
   const passwordHash = await hashPassword(DEMO_PASSWORD)
 

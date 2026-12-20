@@ -49,6 +49,15 @@ export const applicationSchema = z.object({
   experience: optionalText(3000),
 })
 
+/** Cambio de contraseña desde el menú de usuario. `current` es opcional: las cuentas solo-Google no tienen. */
+export const changePasswordSchema = z
+  .object({
+    current: z.string().max(128).optional().default(''),
+    password: passwordSchema,
+    confirm: z.string(),
+  })
+  .refine((d) => d.password === d.confirm, { path: ['confirm'], message: 'Las contraseñas no coinciden.' })
+
 /** Cuenta nueva (usuario + contraseña) que se crea junto con la solicitud. */
 export const signupSchema = z.object({
   email: emailSchema,
