@@ -1,0 +1,13 @@
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
+  sharp: true
+  unrs-resolver: true
+
+# effect <=3.22.0 tiene un ReDoS (GHSA-7589-6fvf-x4pw); llega vía prisma > @prisma/config.
+overrides:
+  effect: '^3.22.1'
+
+# Falla el install si la versión de Node no cumple "engines" (Node 26 LTS, por seguridad).
+engineStrict: true

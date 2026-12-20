@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: cnv-web-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cnv
+      POSTGRES_PASSWORD: cnv_pass
+      POSTGRES_DB: cnv_web
+    ports:
+      - "127.0.0.1:5439:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

@@ -1,0 +1,200 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// USER: cualquier cuenta (se crea al sumarse o al entrar con Google).
+/// FACILITATOR: solicitud aprobada, tiene perfil público y backoffice.
+/// ADMIN: revisa solicitudes. Se asigna a mano (pnpm create-admin).
+enum Role {
+  USER
+  FACILITATOR
+  ADMIN
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReviewDecision {
+  APPROVE
+  REJECT
+}
+
+enum Modality {
+  PRESENCIAL
+  VIRTUAL
+  HIBRIDO
+}
+
+enum Certification {
+  CNVC_CERTIFIED
+  CNVC_IN_PROCESS
+  INDEPENDENT
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  /// Null para cuentas que solo entran con Google.
+  passwordHash String?
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile      FacilitatorProfile?
+  applications FacilitatorApplication[]
+  reviews      ApplicationReview[]
+
+  @@map("users")
+}
+
+/// Pedido para sumarse como facilitador. Pasa a APPROVED cuando junta
+/// REQUIRED_APPROVALS aprobaciones de admins distintos; un rechazo lo cierra.
+model FacilitatorApplication {
+  id         String            @id @default(cuid())
+  userId     String
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName   String
+  email      String
+  phone      String?
+  city       String
+  province   String
+  motivation String
+  experience String?
+  status     ApplicationStatus @default(PENDING)
+  decidedAt  DateTime?
+  createdAt  DateTime          @default(now())
+
+  reviews ApplicationReview[]
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("facilitator_applications")
+}
+
+model ApplicationReview {
+  id            String                 @id @default(cuid())
+  applicationId String
+  application   FacilitatorApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  adminId       String
+  admin         User                   @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  decision      ReviewDecision
+  comment       String?
+  createdAt     DateTime               @default(now())
+
+  /// Un voto por admin y por solicitud.
+  @@unique([applicationId, adminId])
+  @@map("application_reviews")
+}
+
+model FacilitatorProfile {
+  id            String        @id @default(cuid())
+  userId        String        @unique
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug          String        @unique
+  displayName   String
+  /// Una línea que aparece en las tarjetas del buscador.
+  headline      String?
+  /// Resumen largo del perfil público.
+  summary       String?
+  photoId       String?       @unique
+  photo         Photo?        @relation(fields: [photoId], references: [id], onDelete: SetNull)
+  /// Link a la carpeta de Drive con materiales.
+  materialsUrl  String?
+  contactEmail  String?
+  instagram     String?
+  facebook      String?
+  youtube       String?
+  city          String?
+  province      String?
+  latitude      Float?
+  longitude     Float?
+  certification Certification @default(INDEPENDENT)
+  /// El facilitador puede ocultar su perfil sin perder los datos.
+  isPublished   Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  workshops Workshop[]
+
+  @@index([isPublished, province])
+  @@map("facilitator_profiles")
+}
+
+/// TALLER: cantidad finita de encuentros. PRACTICA (círculo de práctica): suele ser recurrente.
+enum ActivityKind {
+  TALLER
+  PRACTICA
+}
+
+/// RECURRING: se repite cada semana (recurringWeekday + horario).
+/// SESSIONS: encuentros con fecha (tabla workshop_sessions).
+enum ScheduleType {
+  RECURRING
+  SESSIONS
+}
+
+/// Actividad de un facilitador: taller o práctica.
+model Workshop {
+  id                 String             @id @default(cuid())
+  profileId          String
+  profile            FacilitatorProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  kind               ActivityKind       @default(TALLER)
+  title              String
+  description        String
+  modality           Modality
+  scheduleType       ScheduleType       @default(SESSIONS)
+  /// RECURRING: 0 = domingo … 6 = sábado.
+  recurringWeekday   Int?
+  /// RECURRING: "HH:MM" en hora de Argentina.
+  recurringStartTime String?
+  recurringEndTime   String?
+  /// RECURRING: desde cuándo (opcional).
+  recurringSince     DateTime?          @db.Date
+  city               String?
+  address            String?
+  price              String?
+  signupUrl          String?
+  isPublished        Boolean            @default(true)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  sessions WorkshopSession[]
+
+  @@index([profileId])
+  @@map("workshops")
+}
+
+/// Un encuentro con fecha de un taller/práctica con scheduleType = SESSIONS.
+model WorkshopSession {
+  id         String    @id @default(cuid())
+  workshopId String
+  workshop   Workshop  @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  startsAt   DateTime
+  endsAt     DateTime?
+
+  @@index([workshopId, startsAt])
+  @@map("workshop_sessions")
+}
+
+/// Foto de perfil guardada en la base (máx. 2 MB, ver lib/photos.ts).
+/// Se sirve en /api/photos/[id]; cada subida crea una fila nueva para que
+/// el cache del navegador nunca muestre una foto vieja.
+model Photo {
+  id        String   @id @default(cuid())
+  mimeType  String
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  profile FacilitatorProfile?
+
+  @@map("photos")
+}
