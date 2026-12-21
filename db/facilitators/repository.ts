@@ -19,7 +19,6 @@ const CARD_SELECT = {
   province: true,
   latitude: true,
   longitude: true,
-  certification: true,
   // Modalidades de sus talleres publicados (la modalidad es de cada taller).
   workshops: { where: { isPublished: true }, select: { modality: true, kind: true } },
 } satisfies Prisma.FacilitatorProfileSelect

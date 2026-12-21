@@ -33,12 +33,6 @@ enum Modality {
   HIBRIDO
 }
 
-enum Certification {
-  CNVC_CERTIFIED
-  CNVC_IN_PROCESS
-  INDEPENDENT
-}
-
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -117,7 +111,6 @@ model FacilitatorProfile {
   province      String?
   latitude      Float?
   longitude     Float?
-  certification Certification @default(INDEPENDENT)
   /// El facilitador puede ocultar su perfil sin perder los datos.
   isPublished   Boolean       @default(true)
   createdAt     DateTime      @default(now())

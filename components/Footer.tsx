@@ -42,8 +42,7 @@ export default function Footer() {
         <p className="mt-10 border-t border-white/15 pt-6 text-xs leading-relaxed text-white/65">
           Aviso aclaratorio: {SITE_NAME} es una red comunitaria independiente creada para facilitar el encuentro y la
           difusión de prácticas vinculadas a la Comunicación Noviolenta en el país, y no es un sitio oficial del Center for
-          Nonviolent Communication (CNVC). Los contenidos se basan en el trabajo del Dr. Marshall Rosenberg, respetando la
-          distinción entre Formadores Certificados por el CNVC y facilitadores independientes.
+          Nonviolent Communication (CNVC). Los contenidos se basan en el trabajo del Dr. Marshall Rosenberg.
         </p>
       </div>
     </footer>

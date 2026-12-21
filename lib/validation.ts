@@ -107,7 +107,6 @@ export const profileSchema = z.object({
     .pipe(province.nullable()),
   latitude: coordinate(-90, 90),
   longitude: coordinate(-180, 180),
-  certification: z.enum(['CNVC_CERTIFIED', 'CNVC_IN_PROCESS', 'INDEPENDENT']),
   isPublished: z
     .string()
     .optional()

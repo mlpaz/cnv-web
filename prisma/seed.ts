@@ -12,14 +12,14 @@ import { config } from 'dotenv'
 config({ path: '.env.local' })
 
 const FACILITATORS = [
-  { name: 'Lucía Fernández', city: 'Palermo, CABA', province: 'Ciudad Autónoma de Buenos Aires', lat: -34.588, lng: -58.43, modality: 'HIBRIDO', certification: 'CNVC_CERTIFIED', headline: 'Acompaño a parejas y familias a conversar desde la empatía.' },
-  { name: 'Martín Gómez', city: 'Rosario', province: 'Santa Fe', lat: -32.947, lng: -60.639, modality: 'PRESENCIAL', certification: 'INDEPENDENT', headline: 'CNV y mediación de conflictos en equipos de trabajo.' },
-  { name: 'Carolina Díaz', city: 'Córdoba', province: 'Córdoba', lat: -31.42, lng: -64.188, modality: 'VIRTUAL', certification: 'CNVC_IN_PROCESS', headline: 'Grupos de práctica semanales para quienes recién empiezan.' },
-  { name: 'Joaquín Ruiz', city: 'San Carlos de Bariloche', province: 'Río Negro', lat: -41.133, lng: -71.31, modality: 'PRESENCIAL', certification: 'INDEPENDENT', headline: 'CNV en escuelas: talleres para docentes y familias.' },
-  { name: 'Valentina Sosa', city: 'Mendoza', province: 'Mendoza', lat: -32.889, lng: -68.845, modality: 'HIBRIDO', certification: 'CNVC_CERTIFIED', headline: 'CNV para equipos de salud y cuidadores.' },
-  { name: 'Diego Herrera', city: 'Salta', province: 'Salta', lat: -24.782, lng: -65.423, modality: 'PRESENCIAL', certification: 'INDEPENDENT', headline: 'Mediación comunitaria y diálogo en barrios.' },
-  { name: 'Florencia Acosta', city: 'Mar del Plata', province: 'Buenos Aires', lat: -38.005, lng: -57.543, modality: 'VIRTUAL', certification: 'CNVC_IN_PROCESS', headline: 'Crianza respetuosa y CNV para madres y padres.' },
-  { name: 'Tomás Medina', city: 'Neuquén', province: 'Neuquén', lat: -38.952, lng: -68.059, modality: 'HIBRIDO', certification: 'INDEPENDENT', headline: 'Escucha empática para jóvenes y adolescentes.' },
+  { name: 'Lucía Fernández', city: 'Palermo, CABA', province: 'Ciudad Autónoma de Buenos Aires', lat: -34.588, lng: -58.43, modality: 'HIBRIDO', headline: 'Acompaño a parejas y familias a conversar desde la empatía.' },
+  { name: 'Martín Gómez', city: 'Rosario', province: 'Santa Fe', lat: -32.947, lng: -60.639, modality: 'PRESENCIAL', headline: 'CNV y mediación de conflictos en equipos de trabajo.' },
+  { name: 'Carolina Díaz', city: 'Córdoba', province: 'Córdoba', lat: -31.42, lng: -64.188, modality: 'VIRTUAL', headline: 'Grupos de práctica semanales para quienes recién empiezan.' },
+  { name: 'Joaquín Ruiz', city: 'San Carlos de Bariloche', province: 'Río Negro', lat: -41.133, lng: -71.31, modality: 'PRESENCIAL', headline: 'CNV en escuelas: talleres para docentes y familias.' },
+  { name: 'Valentina Sosa', city: 'Mendoza', province: 'Mendoza', lat: -32.889, lng: -68.845, modality: 'HIBRIDO', headline: 'CNV para equipos de salud y cuidadores.' },
+  { name: 'Diego Herrera', city: 'Salta', province: 'Salta', lat: -24.782, lng: -65.423, modality: 'PRESENCIAL', headline: 'Mediación comunitaria y diálogo en barrios.' },
+  { name: 'Florencia Acosta', city: 'Mar del Plata', province: 'Buenos Aires', lat: -38.005, lng: -57.543, modality: 'VIRTUAL', headline: 'Crianza respetuosa y CNV para madres y padres.' },
+  { name: 'Tomás Medina', city: 'Neuquén', province: 'Neuquén', lat: -38.952, lng: -68.059, modality: 'HIBRIDO', headline: 'Escucha empática para jóvenes y adolescentes.' },
 ] as const
 
 /** "YYYY-MM-DD" del próximo `weekday` (0=domingo) a partir de dentro de `fromDays` días. */
@@ -101,7 +101,6 @@ async function main() {
         province: f.province,
         latitude: f.lat,
         longitude: f.lng,
-        certification: f.certification,
         materialsUrl: 'https://drive.google.com/',
         instagram: 'https://instagram.com/',
         isPublished: true,

@@ -8,7 +8,7 @@ import { sortByNextOccurrence } from '@/lib/schedule'
 import FacilitatorAvatar from '@/components/FacilitatorAvatar'
 import { Badge, ButtonLink, EmptyState, Panel, SectionTitle } from '@/components/ui'
 import { getPublicProfileBySlug } from '@/db/facilitators/repository'
-import { ACTIVITY_KIND_PLURAL, CERTIFICATION_LABELS, MODALITY_LABELS } from '@/lib/constants'
+import { ACTIVITY_KIND_PLURAL, MODALITY_LABELS } from '@/lib/constants'
 
 export const dynamic = 'force-dynamic'
 
@@ -47,16 +47,13 @@ export default async function FacilitatorProfilePage({ params }: { params: Promi
               <span className="kicker mb-1">Facilitador/a de CNV</span>
               <h1 className="page-title">{profile.displayName}</h1>
               {profile.headline && <p className="page-lede mt-1">{profile.headline}</p>}
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                <Badge variant={profile.certification === 'CNVC_CERTIFIED' ? 'primary' : 'neutral'}>
-                  {CERTIFICATION_LABELS[profile.certification]}
-                </Badge>
-                {place && (
+              {place && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
                   <Badge>
                     <MapPin size={12} aria-hidden /> {place}
                   </Badge>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
 

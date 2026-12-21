@@ -3,7 +3,7 @@
 ## Funcionalidades (v1)
 1. **Login**: email + contraseña o Google. Cuentas de Google se crean como `USER` al primer ingreso (solo emails verificados).
 2. **Home**: búsqueda por nombre/ciudad/enfoque, provincia, modalidad y **cerca mío** (geolocalización del navegador, radio 10–300 km). Resultados en tarjetas + mapa. Los filtros viven en la URL (compartibles).
-3. **Perfil de facilitador**: nombre, frase corta, resumen, foto, certificación (CNVC certificado / en proceso / independiente), modalidad, ubicación, link a carpeta de Drive con materiales, email de contacto y redes (Instagram, Facebook, YouTube), talleres publicados.
+3. **Perfil de facilitador**: nombre, frase corta, resumen, foto, ubicación, link a carpeta de Drive con materiales, email de contacto y redes (Instagram, Facebook, YouTube), talleres publicados.
 4. **Backoffice del facilitador** (`/panel`): editar perfil, subir foto, marcar ubicación en el mapa, publicar/ocultar el perfil, CRUD de **talleres y prácticas** (lugar, valor, link de inscripción, visible/oculto).
    - **Taller**: cantidad finita de encuentros. **Práctica** (círculo de práctica): suele ser recurrente.
    - Programación: **se repite cada semana** (día, hora desde/hasta, fecha de inicio opcional) o **encuentros con fecha** (cantidad de encuentros + fecha y horario de cada uno, con atajo "repetir semanalmente"). Todo en hora de Argentina.

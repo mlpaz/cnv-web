@@ -4,7 +4,7 @@ import { useActionState } from 'react'
 import { Save } from 'lucide-react'
 import { Alert, Button, Field, Input, Panel, Select, Textarea } from '@/components/ui'
 import LocationPickerLazy from '@/components/LocationPickerLazy'
-import { CERTIFICATION_LABELS, PROVINCES } from '@/lib/constants'
+import { PROVINCES } from '@/lib/constants'
 import type { FormState } from '@/lib/validation'
 import { updateProfileAction } from './actions'
 
@@ -21,7 +21,6 @@ export type ProfileFormData = {
   province: string | null
   latitude: number | null
   longitude: number | null
-  certification: keyof typeof CERTIFICATION_LABELS
   isPublished: boolean
 }
 
@@ -50,17 +49,6 @@ export default function ProfileFormClient({ profile }: { profile: ProfileFormDat
             <Select id="province" name="province" defaultValue={profile.province ?? ''} placeholder="Sin especificar" options={PROVINCE_OPTIONS} />
           </Field>
         </div>
-        <fieldset className="mt-5">
-          <legend className="field-label">Certificación</legend>
-          <div className="grid gap-2">
-            {Object.entries(CERTIFICATION_LABELS).map(([value, label]) => (
-              <label key={value} className="check-pill">
-                <input type="radio" name="certification" value={value} defaultChecked={profile.certification === value} />
-                <span>{label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
       </Panel>
 
       <Panel>

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { HeartHandshake } from 'lucide-react'
 import BrandLogo from '@/components/BrandLogo'
 import UserMenuClient from '@/components/UserMenuClient'
+import MobileMenuClient from '@/components/MobileMenuClient'
 import { getUser } from '@/lib/auth-helpers'
 import { isAdminUser, isFacilitatorUser } from '@/lib/roles'
 import { SITE_NAME, SITE_TAGLINE } from '@/lib/constants'
@@ -23,16 +24,18 @@ export default async function Header() {
   const displayName = user ? user.name?.split(' ')[0] || user.email.split('@')[0] : ''
 
   return (
-    <header className="border-b border-outline-variant bg-surface">
-      <div className="container-page flex flex-wrap items-center justify-between gap-3 py-3">
+    // relative: el menú del celular se despliega debajo del header.
+    <header className="relative border-b border-outline-variant bg-surface">
+      <div className="container-page flex items-center justify-between gap-3 py-3">
         <Link href="/" className="inline-flex min-h-11 items-center gap-2 no-underline" aria-label={`${SITE_NAME} - Inicio`}>
           <BrandLogo className="h-10 w-14 shrink-0" />
-          <span className="flex flex-col leading-tight">
-            <span className="font-headline text-xl font-bold text-primary">{SITE_NAME}</span>
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="font-headline text-lg font-bold text-primary sm:text-xl">{SITE_NAME}</span>
             <span className="font-label text-[0.7rem] uppercase tracking-[0.08em] text-tertiary">{SITE_TAGLINE}</span>
           </span>
         </Link>
-        <nav aria-label="Navegación principal">
+        {/* Escritorio (md+) */}
+        <nav aria-label="Navegación principal" className="hidden md:block">
           <ul className="flex flex-wrap items-center gap-1">
             <li>
               <Link className="nav-link" href="/">
@@ -66,6 +69,20 @@ export default async function Header() {
             </li>
           </ul>
         </nav>
+        {/* Celular (< md): botón ☰ con las mismas opciones */}
+        <MobileMenuClient
+          user={
+            user
+              ? {
+                  displayName,
+                  isFacilitator,
+                  isAdmin,
+                  pendingCount,
+                  profileSlug: profile?.slug ?? null,
+                }
+              : null
+          }
+        />
       </div>
     </header>
   )

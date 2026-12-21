@@ -84,13 +84,6 @@ export default function SumatePage() {
               <li>Con la aprobación, entrás a tu panel: foto, resumen, materiales, redes y talleres.</li>
             </ol>
           </Panel>
-          <Panel className="border-transparent bg-tertiary-container text-on-tertiary-container">
-            <h2 className="text-lg font-semibold text-on-tertiary-container">Transparencia</h2>
-            <p className="mt-1 text-sm">
-              Distinguimos entre Formadores Certificados por el CNVC y quienes comparten CNV desde su propia formación y
-              experiencia. Vas a poder indicarlo en tu perfil.
-            </p>
-          </Panel>
         </div>
         <Suspense fallback={<SkeletonForm fields={6} />}>
           <ApplicationSection />

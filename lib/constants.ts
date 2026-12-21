@@ -1,4 +1,4 @@
-import type { ActivityKind, Certification, Modality } from '@/lib/generated/prisma/enums'
+import type { ActivityKind, Modality } from '@/lib/generated/prisma/enums'
 
 export const SITE_NAME = 'Red CNV Argentina'
 export const SITE_TAGLINE = 'Encuentro y práctica'
@@ -46,12 +46,6 @@ export const ACTIVITY_KIND_LABELS: Record<ActivityKind, string> = {
 export const ACTIVITY_KIND_PLURAL: Record<ActivityKind, string> = {
   TALLER: 'Talleres',
   PRACTICA: 'Prácticas',
-}
-
-export const CERTIFICATION_LABELS: Record<Certification, string> = {
-  CNVC_CERTIFIED: 'Formador/a certificado/a CNVC',
-  CNVC_IN_PROCESS: 'En proceso de certificación CNVC',
-  INDEPENDENT: 'Facilitador/a independiente',
 }
 
 /** Radios (km) que ofrece el filtro "cerca mío". */
