@@ -57,8 +57,6 @@ export default async function Header() {
                   isAdmin={isAdmin}
                   pendingCount={pendingCount}
                   profileSlug={profile?.slug ?? null}
-                  email={user.email}
-                  hasPassword={!!user.passwordHash}
                 />
               ) : (
                 // Acceso al backoffice para facilitadores (y admins).

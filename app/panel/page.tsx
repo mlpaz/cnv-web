@@ -35,6 +35,12 @@ async function ProfileSection() {
           Tu perfil está oculto. Completalo y marcá «Mostrar mi perfil en el buscador» para que te encuentren.
         </Alert>
       )}
+      {profile.isPublished && (profile.latitude == null || profile.longitude == null) && (
+        <Alert variant="warning">
+          Todavía no marcaste tu ubicación: aparecés en el buscador pero no en el mapa ni en «Cerca mío». Elegí tu
+          ciudad (o barrio) en «Dónde estás» y guardá.
+        </Alert>
+      )}
       <Panel>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <PhotoUploader name={profile.displayName} photoId={profile.photoId} />
