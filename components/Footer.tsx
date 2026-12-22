@@ -36,6 +36,11 @@ export default function Footer() {
                   Sumate como facilitador/a
                 </Link>
               </li>
+              <li>
+                <Link className="hover:text-white hover:underline" href="/contacto">
+                  Quiénes somos y contacto
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

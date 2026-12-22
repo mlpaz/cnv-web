@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { signOut } from 'next-auth/react'
 import {
   HeartHandshake,
+  Info,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -95,6 +96,11 @@ export default function MobileMenuClient({ user }: Props) {
               </li>
             )}
 
+            <li>
+              <Link href="/contacto" className={item} onClick={close}>
+                <Info size={20} aria-hidden className="text-tertiary" /> Quiénes somos y contacto
+              </Link>
+            </li>
             {user ? (
               <>
                 <li className="mt-2 border-t border-outline-variant pt-3">

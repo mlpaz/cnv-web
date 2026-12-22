@@ -2,6 +2,9 @@ import type { ActivityKind, Modality } from '@/lib/generated/prisma/enums'
 
 export const SITE_NAME = 'Red CNV Argentina'
 export const SITE_TAGLINE = 'Encuentro y práctica'
+/** Email de contacto de la red (página /contacto y footer). */
+export const CONTACT_EMAIL = 'redcnvweb@gmail.com'
+
 export const SITE_DESCRIPTION =
   'Encontrá facilitadores de Comunicación Noviolenta cerca tuyo o por nombre, conocé sus talleres y sumate a la red.'
 
