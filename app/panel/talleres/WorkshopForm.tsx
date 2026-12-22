@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from 'react'
 import { CalendarRange, Repeat } from 'lucide-react'
 import { Alert, Button, Field, Input, Select, Textarea, cx } from '@/components/ui'
 import { ACTIVITY_KIND_LABELS, MODALITY_LABELS } from '@/lib/constants'
+import PlaceFields from '@/components/PlaceFields'
 import { addDays, dbDateToString, MAX_SESSIONS, toArDate, toArTime, WEEKDAY_OPTIONS } from '@/lib/schedule'
 import type { FormState } from '@/lib/validation'
 import type { WorkshopWithSessions } from '@/db/workshops/repository'
@@ -77,6 +78,8 @@ export default function WorkshopForm({ workshop, onDone }: { workshop?: Workshop
   // Si la persona eligió el modo a mano, cambiar el tipo ya no se lo pisa.
   const [scheduleTouched, setScheduleTouched] = useState(!!workshop)
   const [rows, setRows] = useState<SessionRow[]>(() => initialRows(workshop))
+  // Controlada: las virtuales no muestran el bloque "Dónde".
+  const [modality, setModality] = useState<string>(workshop?.modality ?? 'PRESENCIAL')
 
   useEffect(() => {
     if (state.ok) onDone()
@@ -151,7 +154,13 @@ export default function WorkshopForm({ workshop, onDone }: { workshop?: Workshop
         <Textarea id={`description-${p}`} name="description" rows={5} defaultValue={workshop?.description} required aria-invalid={!!e.description} />
       </Field>
       <Field label="Modalidad *" htmlFor={`modality-${p}`} error={e.modality} className="sm:max-w-xs">
-        <Select id={`modality-${p}`} name="modality" defaultValue={workshop?.modality ?? 'PRESENCIAL'} options={MODALITY_OPTIONS} />
+        <Select
+          id={`modality-${p}`}
+          name="modality"
+          value={modality}
+          onChange={(ev) => setModality(ev.target.value)}
+          options={MODALITY_OPTIONS}
+        />
       </Field>
 
       {/* Cuándo */}
@@ -245,13 +254,30 @@ export default function WorkshopForm({ workshop, onDone }: { workshop?: Workshop
         )}
       </fieldset>
 
+      {/* Dónde: solo presenciales e híbridas (como la ubicación del perfil). */}
+      {modality !== 'VIRTUAL' ? (
+        <fieldset className="space-y-4 rounded-2xl bg-surface-container p-4">
+          <legend className="field-label float-left mb-2 w-full">Dónde</legend>
+          <div className="clear-both">
+            <PlaceFields
+              idPrefix={`place-${p}`}
+              initial={{
+                address: workshop?.address ?? null,
+                city: workshop?.city ?? null,
+                province: workshop?.province ?? null,
+                latitude: workshop?.latitude ?? null,
+                longitude: workshop?.longitude ?? null,
+              }}
+              errors={e}
+              emptyHint="Completá provincia, ciudad y dirección, o tocá «Usar mi ubicación»."
+            />
+          </div>
+        </fieldset>
+      ) : (
+        <p className="text-sm text-on-surface-variant">Es virtual: no hace falta cargar lugar ni ubicación.</p>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Ciudad" htmlFor={`city-${p}`} error={e.city}>
-          <Input id={`city-${p}`} name="city" defaultValue={workshop?.city ?? ''} />
-        </Field>
-        <Field label="Lugar / dirección" htmlFor={`address-${p}`} error={e.address}>
-          <Input id={`address-${p}`} name="address" defaultValue={workshop?.address ?? ''} />
-        </Field>
         <Field label="Valor" htmlFor={`price-${p}`} error={e.price} hint="Ej.: $15.000 / Gratuito / A la gorra">
           <Input id={`price-${p}`} name="price" defaultValue={workshop?.price ?? ''} />
         </Field>

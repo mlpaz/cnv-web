@@ -39,7 +39,7 @@ export default async function Header() {
           <ul className="flex flex-wrap items-center gap-1">
             <li>
               <Link className="nav-link" href="/">
-                Buscar facilitadores
+                Buscar
               </Link>
             </li>
             {!isFacilitator && (

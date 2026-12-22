@@ -50,6 +50,8 @@
   --color-map-border-neighbor: #b4c6de;
   /* "Tu ubicación": cálido para distinguirse de los facilitadores (azul) */
   --color-map-user: #e0703a;
+  /* Prácticas en verde (como su etiqueta); talleres y facilitadores en el azul primario */
+  --color-map-practica: #2a9d73;
 
   /* Tipografías (variables de next/font en app/layout.tsx) */
   --font-headline: var(--font-literata), Georgia, serif;
@@ -455,6 +457,12 @@
 .brand-map.leaflet-container {
   background: var(--color-map-ocean);
 }
+/* Calles de OpenStreetMap teñidas a la paleta: grises fríos con un toque azul,
+   sin los verdes/amarillos/rosas del estilo original. */
+.brand-map .leaflet-streets-pane img {
+  filter: grayscale(1) sepia(0.35) hue-rotate(178deg) saturate(1.6) brightness(1.06) contrast(0.92);
+}
+
 /* Rótulos de ciudades (components/map/cities.ts): punto + nombre con halo */
 .map-city {
   display: flex;

@@ -18,7 +18,7 @@ export default function Footer() {
             <ul className="mt-2 space-y-1 text-sm">
               <li>
                 <Link className="hover:text-white hover:underline" href="/">
-                  Buscar facilitadores
+                  Buscar
                 </Link>
               </li>
               <li>

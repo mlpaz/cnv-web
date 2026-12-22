@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import FacilitatorCard from '@/components/FacilitatorCard'
+import ActivityCard from '@/components/ActivityCard'
 import PaginationControls from '@/components/PaginationControls'
 import { cx } from '@/components/ui'
 import type { FacilitatorCardData } from '@/db/facilitators/repository'
+import type { ActivityCardData } from '@/db/workshops/repository'
 import { searchPageAction } from '@/app/actions'
 
 /**
@@ -13,14 +15,18 @@ import { searchPageAction } from '@/app/actions'
  * cache en memoria. La URL no cambia y nada se re-monta (ni el mapa ni los
  * filtros). La página siguiente se pide por adelantado.
  */
+type Item = FacilitatorCardData | ActivityCardData
+
 export default function ResultsList({
+  mode,
   initialItems,
   total,
   pageSize,
   query,
   filtered,
 }: {
-  initialItems: FacilitatorCardData[]
+  mode: 'facilitadores' | 'actividades'
+  initialItems: Item[]
   total: number
   pageSize: number
   /** Filtros actuales (los mismos de la URL), para pedir las otras páginas. */
@@ -28,8 +34,8 @@ export default function ResultsList({
   filtered: boolean
 }) {
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
-  const cache = useRef(new Map<number, FacilitatorCardData[]>([[1, initialItems]]))
-  const inflight = useRef(new Map<number, Promise<FacilitatorCardData[]>>())
+  const cache = useRef(new Map<number, Item[]>([[1, initialItems]]))
+  const inflight = useRef(new Map<number, Promise<Item[]>>())
   const topRef = useRef<HTMLDivElement>(null)
   const [page, setPage] = useState(1)
   const [items, setItems] = useState(initialItems)
@@ -45,8 +51,9 @@ export default function ResultsList({
       if (pending) return pending
       const req = searchPageAction(query, p)
         .then((res) => {
-          cache.current.set(p, res.items)
-          return res.items
+          const items: Item[] = res.items
+          cache.current.set(p, items)
+          return items
         })
         .finally(() => inflight.current.delete(p))
       inflight.current.set(p, req)
@@ -83,7 +90,9 @@ export default function ResultsList({
   return (
     <div ref={topRef} className="scroll-mt-4">
       <p className="field-label mb-3" aria-live="polite">
-        {`${total} ${total === 1 ? 'facilitador/a' : 'facilitadores'}${filtered ? ' encontrados' : ''}${
+        {`${total} ${
+          mode === 'actividades' ? (total === 1 ? 'actividad' : 'actividades') : total === 1 ? 'facilitador/a' : 'facilitadores'
+        }${filtered ? (mode === 'actividades' ? ' encontradas' : ' encontrados') : ''}${
           totalPages > 1 ? ` · mostrando ${from + 1}–${from + items.length}` : ''
         }`}
       </p>
@@ -91,9 +100,9 @@ export default function ResultsList({
         aria-busy={loading}
         className={cx('grid gap-4 transition-opacity duration-200 sm:grid-cols-2', loading && 'pointer-events-none opacity-50')}
       >
-        {items.map((f) => (
-          <FacilitatorCard key={f.id} f={f} />
-        ))}
+        {mode === 'actividades'
+          ? (items as ActivityCardData[]).map((a) => <ActivityCard key={a.id} a={a} />)
+          : (items as FacilitatorCardData[]).map((f) => <FacilitatorCard key={f.id} f={f} />)}
       </div>
       {error && <p className="field-error mt-3 text-center">{error}</p>}
       <PaginationControls page={page} totalPages={totalPages} onChange={goTo} />

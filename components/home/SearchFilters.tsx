@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Crosshair, Search, X } from 'lucide-react'
-import { Button, Field, Input, Select } from '@/components/ui'
+import { CalendarDays, Crosshair, Search, Users, X } from 'lucide-react'
+import { Button, Field, Input, Select, cx } from '@/components/ui'
 import { MODALITY_LABELS, PROVINCES, RADIUS_OPTIONS } from '@/lib/constants'
 
 const PROVINCE_OPTIONS = PROVINCES.map((p) => ({ value: p, label: p }))
@@ -18,7 +18,8 @@ const RADIUS_SELECT = [
 ]
 
 /**
- * Filtros de la home. Todo vive en la URL (?q=&provincia=&tipo=&modalidad=&lat=&lng=&radio=)
+ * Filtros de la home. Todo vive en la URL (?ver=&q=&provincia=&tipo=&modalidad=&lat=&lng=&radio=);
+ * `ver=actividades` busca talleres y prácticas en vez de facilitadores.
  * para que la búsqueda se pueda compartir y la resuelva el servidor.
  */
 export default function SearchFilters() {
@@ -31,6 +32,16 @@ export default function SearchFilters() {
   const autoLocated = useRef(false)
 
   const hasLocation = params.has('lat') && params.has('lng')
+  const isActivities = params.get('ver') === 'actividades'
+
+  /** Cambia entre facilitadores y actividades conservando los demás filtros. */
+  const setMode = (activities: boolean) => {
+    if (activities === isActivities) return
+    const next = new URLSearchParams(params)
+    if (activities) next.set('ver', 'actividades')
+    else next.delete('ver')
+    push(next)
+  }
 
 
   const push = (next: URLSearchParams) => {
@@ -98,8 +109,41 @@ export default function SearchFilters() {
       role="search"
       className="card card--organic grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end"
     >
-      <Field label="Nombre, ciudad o enfoque" htmlFor="q">
-        <Input id="q" name="q" type="search" defaultValue={params.get('q') ?? ''} placeholder="Ej. Lucía, Rosario, crianza…" />
+      <div
+        role="radiogroup"
+        aria-label="Qué querés buscar"
+        className="flex w-full gap-1 rounded-full border border-outline-variant bg-surface p-1 sm:col-span-2 sm:max-w-md lg:col-span-5"
+      >
+        {[
+          { value: false, label: 'Facilitadores', icon: <Users size={16} aria-hidden /> },
+          { value: true, label: 'Actividades', icon: <CalendarDays size={16} aria-hidden /> },
+        ].map((o) => (
+          <button
+            key={o.label}
+            type="button"
+            role="radio"
+            aria-checked={isActivities === o.value}
+            onClick={() => setMode(o.value)}
+            className={cx(
+              'inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-full px-3 text-sm font-bold transition-colors',
+              isActivities === o.value
+                ? 'bg-primary text-on-primary shadow-[var(--shadow-soft)]'
+                : 'text-on-surface-variant hover:text-primary'
+            )}
+          >
+            {o.icon}
+            {o.label}
+          </button>
+        ))}
+      </div>
+      <Field label={isActivities ? 'Actividad, facilitador o lugar' : 'Nombre, ciudad o enfoque'} htmlFor="q">
+        <Input
+          id="q"
+          name="q"
+          type="search"
+          defaultValue={params.get('q') ?? ''}
+          placeholder={isActivities ? 'Ej. círculo, crianza, Rosario…' : 'Ej. Lucía, Rosario, crianza…'}
+        />
       </Field>
       {hasLocation ? (
         <Field label="Distancia" htmlFor="radio">
@@ -116,7 +160,7 @@ export default function SearchFilters() {
           />
         </Field>
       )}
-      <Field label="Actividad" htmlFor="tipo">
+      <Field label={isActivities ? 'Tipo' : 'Actividad'} htmlFor="tipo">
         <Select id="tipo" name="tipo" defaultValue={params.get('tipo') ?? ''} placeholder="Todas" options={KIND_OPTIONS} />
       </Field>
       <Field label="Modalidad" htmlFor="modalidad">

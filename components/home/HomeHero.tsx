@@ -11,7 +11,8 @@ export default function HomeHero({ children }: { children: React.ReactNode }) {
           Encontrá quién facilita <em className="font-medium text-primary">Comunicación Noviolenta</em> cerca tuyo
         </h1>
         <p className="page-lede mb-8">
-          Buscá por nombre, ciudad o enfoque, o dejá que te mostremos las personas más cercanas a tu ubicación.
+          Buscá facilitadores o talleres y prácticas por nombre, ciudad o enfoque, o dejá que te mostremos lo más cercano a
+          tu ubicación.
         </p>
         {children}
       </div>

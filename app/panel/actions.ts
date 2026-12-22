@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { requireFacilitatorNoRedirect, requireAdminNoRedirect } from '@/lib/auth-helpers'
 import { fieldErrors, formToObject, profileSchema, type FormState } from '@/lib/validation'
 import { createEmptyProfile, getProfileByUserId, updateProfile } from '@/db/facilitators/repository'
+import { checkCity } from '@/lib/places'
 
 export async function updateProfileAction(_prev: FormState, formData: FormData): Promise<FormState> {
   let user
@@ -18,6 +19,11 @@ export async function updateProfileAction(_prev: FormState, formData: FormData):
 
   const parsed = profileSchema.safeParse(formToObject(formData))
   if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error), message: 'Revisá los campos marcados.' }
+
+  // La ciudad tiene que ser una localidad de la provincia (lista de Georef).
+  const cityCheck = await checkCity(parsed.data.province, parsed.data.city)
+  if (!cityCheck.ok) return { ok: false, errors: { [cityCheck.field]: cityCheck.message }, message: 'Revisá los campos marcados.' }
+  parsed.data.city = cityCheck.city
 
   const { latitude, longitude, ...rest } = parsed.data
   // Lat y lng van juntas: si falta una, no se guarda ninguna.

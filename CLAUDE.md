@@ -45,3 +45,10 @@ DOCS/                      documentación funcional
 
 ## Búsqueda por cercanía
 `searchFacilitators` calcula haversine en memoria sobre los perfiles filtrados (alcanza para miles). Si crece, pasar a PostGIS manteniendo la firma.
+
+## Lugares (provincia → ciudad → dirección)
+- `components/PlaceFields.tsx`: flujo paso a paso sincronizado con el mapa (perfil y actividades). Cada paso se habilita cuando el anterior es válido.
+- Provincias/localidades: `lib/data/localidades.json` (Georef, datos.gob.ar, CC BY 4.0), helpers en `lib/places.ts`. Regenerar con `pnpm exec tsx scripts/build-localidades.ts`.
+- El servidor valida que la ciudad pertenezca a la provincia (`checkCity` en las actions) y guarda el nombre oficial.
+- Dirección ↔ coordenadas: `lib/geocode.ts` (Nominatim, 1 req/s + caché) vía `/api/geocode` (solo facilitadores).
+- Autocompletar: `Autocomplete` de `components/ui` (input de texto: sugerencias al escribir + completado en línea con Tab/→/Enter; solo acepta opciones de la lista). Usarlo en vez de `<select>` para listas largas.

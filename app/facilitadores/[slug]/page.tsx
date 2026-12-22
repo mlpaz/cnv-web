@@ -1,14 +1,16 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
-import { ExternalLink, FolderOpen, Mail, MapPin } from 'lucide-react'
+import { ExternalLink, FolderOpen, Globe, Mail, MapPin, Monitor } from 'lucide-react'
+import PointsMapLazy from '@/components/PointsMapLazy'
+import type { MapPoint } from '@/components/PointsMap'
 import SocialIcon from '@/components/SocialIcon'
 import ActivitySchedule from '@/components/ActivitySchedule'
 import { sortByNextOccurrence } from '@/lib/schedule'
 import FacilitatorAvatar from '@/components/FacilitatorAvatar'
 import { Badge, ButtonLink, EmptyState, Panel, SectionTitle } from '@/components/ui'
 import { getPublicProfileBySlug } from '@/db/facilitators/repository'
-import { ACTIVITY_KIND_PLURAL, MODALITY_LABELS } from '@/lib/constants'
+import { ACTIVITY_KIND_LABELS, ACTIVITY_KIND_PLURAL, MODALITY_LABELS } from '@/lib/constants'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,6 +38,21 @@ export default async function FacilitatorProfilePage({ params }: { params: Promi
 
   const place = [profile.city, profile.province].filter(Boolean).join(', ')
   const socials = SOCIALS.filter((s) => profile[s.key])
+  // Mapa de actividades: las presenciales/híbridas que tienen ubicación.
+  const activityPoints: MapPoint[] = profile.workshops
+    .filter((w) => w.latitude != null && w.longitude != null)
+    .map((w) => ({
+      href: `/facilitadores/${profile.slug}#actividad-${w.id}`,
+      title: w.title,
+      subtitle: [ACTIVITY_KIND_LABELS[w.kind], w.address, w.city].filter(Boolean).join(' · '),
+      lat: w.latitude!,
+      lng: w.longitude!,
+      variant: w.kind === 'PRACTICA' ? ('practica' as const) : ('taller' as const),
+    }))
+  const hasTalleres = activityPoints.some((p) => p.variant === 'taller')
+  const hasPracticas = activityPoints.some((p) => p.variant === 'practica')
+  // La web se muestra por su dominio ("tusitio.com.ar"), sin protocolo ni "www.".
+  const websiteLabel = profile.website ? new URL(profile.website).hostname.replace(/^www\./, '') : null
 
   return (
     <div className="container-page py-10">
@@ -64,6 +81,30 @@ export default async function FacilitatorProfilePage({ params }: { params: Promi
             </Panel>
           )}
 
+          {activityPoints.length > 0 && (
+            <section aria-labelledby="mapa-actividades">
+              <SectionTitle className="mb-1">
+                <span id="mapa-actividades">Dónde se hacen sus actividades</span>
+              </SectionTitle>
+              <div className="mb-3 flex flex-wrap gap-4 text-sm text-on-surface-variant">
+                {hasTalleres && (
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-3 w-3 rounded-full bg-primary ring-2 ring-white" aria-hidden /> Talleres
+                  </span>
+                )}
+                {hasPracticas && (
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-3 w-3 rounded-full bg-map-practica ring-2 ring-white" aria-hidden /> Prácticas
+                  </span>
+                )}
+                <span>Tocá un punto para ver la actividad.</span>
+              </div>
+              <div className="h-[300px] overflow-hidden rounded-[var(--radius-card)] border border-outline-variant bg-surface sm:h-[340px]">
+                <PointsMapLazy points={activityPoints} ariaLabel="Mapa de actividades" maxZoom={14} />
+              </div>
+            </section>
+          )}
+
           {profile.workshops.length === 0 ? (
             <section>
               <SectionTitle className="mb-4">Talleres y prácticas</SectionTitle>
@@ -83,18 +124,28 @@ export default async function FacilitatorProfilePage({ params }: { params: Promi
                   </p>
                   <div className="grid gap-4">
                     {items.map((w) => (
-                      <article key={w.id} className="card">
+                      <article key={w.id} id={`actividad-${w.id}`} className="card scroll-mt-4 target:ring-2 target:ring-primary">
                         <div className="card-meta mb-1">
                           <span>{MODALITY_LABELS[w.modality]}</span>
-                          {w.city && <span>· {w.city}</span>}
                           {w.price && <span>· {w.price}</span>}
                         </div>
                         <h3 className="text-xl font-semibold">{w.title}</h3>
                         <div className="mt-2">
                           <ActivitySchedule activity={w} />
                         </div>
+                        {w.modality === 'VIRTUAL' ? (
+                          <p className="mt-2 flex items-center gap-1.5 text-sm text-on-surface-variant">
+                            <Monitor size={15} aria-hidden /> Online
+                          </p>
+                        ) : (
+                          (w.address || w.city || w.province) && (
+                            <p className="mt-2 flex items-start gap-1.5 text-sm text-on-surface-variant">
+                              <MapPin size={15} aria-hidden className="mt-0.5 shrink-0" />
+                              {[w.address, w.city, w.province].filter(Boolean).join(', ')}
+                            </p>
+                          )
+                        )}
                         <p className="prose-cnv mt-3 text-on-surface-variant">{w.description}</p>
-                        {w.address && <p className="mt-2 text-sm text-on-surface-variant">{w.address}</p>}
                         {w.signupUrl && (
                           <ButtonLink
                             href={w.signupUrl}
@@ -134,7 +185,7 @@ export default async function FacilitatorProfilePage({ params }: { params: Promi
               </ButtonLink>
             </Panel>
           )}
-          {(socials.length > 0 || profile.contactEmail) && (
+          {(socials.length > 0 || profile.contactEmail || profile.website) && (
             <Panel>
               <h2 className="text-lg font-semibold">Contacto y redes</h2>
               <ul className="mt-2 space-y-1">
@@ -142,6 +193,13 @@ export default async function FacilitatorProfilePage({ params }: { params: Promi
                   <li>
                     <a className="nav-link -mx-2" href={`mailto:${profile.contactEmail}`}>
                       <Mail size={18} aria-hidden className="shrink-0" /> {profile.contactEmail}
+                    </a>
+                  </li>
+                )}
+                {profile.website && (
+                  <li>
+                    <a className="nav-link -mx-2" href={profile.website} target="_blank" rel="noopener noreferrer nofollow">
+                      <Globe size={18} aria-hidden className="shrink-0" /> {websiteLabel}
                     </a>
                   </li>
                 )}

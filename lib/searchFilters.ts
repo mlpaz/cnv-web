@@ -8,6 +8,13 @@ export const SEARCH_PAGE_SIZE = 4
 
 export type RawQuery = { [key: string]: string | string[] | undefined }
 
+/** Qué se busca: facilitadores (por defecto) o actividades (?ver=actividades). */
+export type SearchMode = 'facilitadores' | 'actividades'
+
+export function parseSearchMode(sp: RawQuery): SearchMode {
+  return first(sp.ver) === 'actividades' ? 'actividades' : 'facilitadores'
+}
+
 function first(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v
 }
@@ -33,7 +40,7 @@ export function parseSearchFilters(sp: RawQuery): FacilitatorSearch {
 /** Solo los params de búsqueda conocidos, como strings (para mandarlos a la action). */
 export function searchQueryOf(sp: RawQuery): Record<string, string> {
   const out: Record<string, string> = {}
-  for (const key of ['q', 'provincia', 'modalidad', 'tipo', 'lat', 'lng', 'radio']) {
+  for (const key of ['ver', 'q', 'provincia', 'modalidad', 'tipo', 'lat', 'lng', 'radio']) {
     const v = first(sp[key])
     if (v) out[key] = v.slice(0, 120)
   }

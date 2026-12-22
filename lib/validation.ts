@@ -96,6 +96,7 @@ export const profileSchema = z.object({
       }
       return v
     }),
+  website: optionalUrl,
   instagram: optionalUrl,
   facebook: optionalUrl,
   youtube: optionalUrl,
@@ -184,6 +185,13 @@ export const workshopSchema = z
     sessions: sessionsField,
     city: optionalText(120),
     address: optionalText(200),
+    province: z
+      .string()
+      .optional()
+      .transform((v) => (v ? v : null))
+      .pipe(province.nullable()),
+    latitude: coordinate(-90, 90),
+    longitude: coordinate(-180, 180),
     price: optionalText(80),
     signupUrl: optionalUrl,
     isPublished: z
@@ -192,13 +200,19 @@ export const workshopSchema = z
       .transform((v) => v === 'on' || v === 'true'),
   })
   .transform((d, ctx) => {
+    // Las virtuales no tienen lugar; lat y lng van juntas o ninguna.
+    const isVirtual = d.modality === 'VIRTUAL'
+    const hasCoords = !isVirtual && d.latitude != null && d.longitude != null
     const base = {
       kind: d.kind,
       title: d.title,
       description: d.description,
       modality: d.modality,
-      city: d.city,
-      address: d.address,
+      city: isVirtual ? null : d.city,
+      address: isVirtual ? null : d.address,
+      province: isVirtual ? null : d.province,
+      latitude: hasCoords ? d.latitude : null,
+      longitude: hasCoords ? d.longitude : null,
       price: d.price,
       signupUrl: d.signupUrl,
       isPublished: d.isPublished,

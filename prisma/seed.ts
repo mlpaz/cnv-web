@@ -12,7 +12,7 @@ import { config } from 'dotenv'
 config({ path: '.env.local' })
 
 const FACILITATORS = [
-  { name: 'Lucía Fernández', city: 'Palermo, CABA', province: 'Ciudad Autónoma de Buenos Aires', lat: -34.588, lng: -58.43, modality: 'HIBRIDO', headline: 'Acompaño a parejas y familias a conversar desde la empatía.' },
+  { name: 'Lucía Fernández', city: 'Palermo', province: 'Ciudad Autónoma de Buenos Aires', lat: -34.588, lng: -58.43, modality: 'HIBRIDO', headline: 'Acompaño a parejas y familias a conversar desde la empatía.' },
   { name: 'Martín Gómez', city: 'Rosario', province: 'Santa Fe', lat: -32.947, lng: -60.639, modality: 'PRESENCIAL', headline: 'CNV y mediación de conflictos en equipos de trabajo.' },
   { name: 'Carolina Díaz', city: 'Córdoba', province: 'Córdoba', lat: -31.42, lng: -64.188, modality: 'VIRTUAL', headline: 'Grupos de práctica semanales para quienes recién empiezan.' },
   { name: 'Joaquín Ruiz', city: 'San Carlos de Bariloche', province: 'Río Negro', lat: -41.133, lng: -71.31, modality: 'PRESENCIAL', headline: 'CNV en escuelas: talleres para docentes y familias.' },
@@ -36,6 +36,17 @@ function weeklySessions(firstDate: string, count: number, start: string, end: st
     const date = day.toISOString().slice(0, 10)
     return { startsAt: new Date(`${date}T${start}:00-03:00`), endsAt: new Date(`${date}T${end}:00-03:00`) }
   })
+}
+
+/** Lugar de una actividad de prueba: cerca del facilitador (corrido ~1 km); las virtuales, sin lugar. */
+function activityPlace(
+  f: { city: string; province: string; lat: number; lng: number; modality: string },
+  address: string,
+  dLat: number,
+  dLng: number
+) {
+  if (f.modality === 'VIRTUAL') return {}
+  return { address, city: f.city, province: f.province, latitude: f.lat + dLat, longitude: f.lng + dLng }
 }
 
 /** Contraseña de todas las cuentas @ejemplo.com del seed. */
@@ -115,7 +126,7 @@ async function main() {
           description: 'Cuatro encuentros para conocer observaciones, sentimientos, necesidades y peticiones.',
           modality: f.modality,
           scheduleType: 'SESSIONS' as const,
-          city: f.city,
+          ...activityPlace(f, 'Biblioteca Popular', -0.006, 0.009),
           price: 'A la gorra',
           // 4 martes seguidos a las 19 hs (hora AR), arrancando en 2 semanas.
           sessions: { create: weeklySessions(nextWeekday(2, 14), 4, '19:00', '21:00') },
@@ -129,7 +140,7 @@ async function main() {
           recurringWeekday: 4,
           recurringStartTime: '18:30',
           recurringEndTime: '20:00',
-          city: f.city,
+          ...activityPlace(f, 'Centro Cultural Barrial', 0.008, -0.007),
           price: 'Gratuito',
         },
       ]) {

@@ -6,9 +6,19 @@ import { MAP_CITIES } from './cities'
  * Mapa con la estética de la página: sin relieve ni tiles de colores. La base
  * son los países en vectores (Natural Earth, dominio público, servido desde
  * nuestro bundle) pintados con los tokens --color-map-* de app/globals.css.
- * Encima, nombres de ciudades propios (./cities.ts) para orientarse al hacer
- * zoom. No usa tiles ni servicios externos: sin API keys ni límites de uso.
+ * Encima, nombres de ciudades propios (./cities.ts) para la vista de país.
+ * Desde STREETS_MIN_ZOOM (nivel ciudad) se suman las calles de OpenStreetMap,
+ * teñidas a la paleta con CSS (.leaflet-streets-pane en app/globals.css).
+ *
+ * Tiles públicos de OSM: gratis con atribución y uso moderado
+ * (https://operations.osmfoundation.org/policies/tiles/). Si el tráfico crece,
+ * cambiar STREETS_URL por un proveedor con clave (MapTiler, Stadia).
  */
+
+/** Zoom desde el que se ven las calles (y se ocultan nuestros rótulos de ciudades). */
+export const STREETS_MIN_ZOOM = 9
+const STREETS_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+const MAX_ZOOM = 17
 
 /** Argentina + Islas Malvinas y Georgias del Sur (ids ISO de Natural Earth). */
 const ARGENTINE_IDS = new Set(['032', '238', '239'])
@@ -27,6 +37,7 @@ export function mapColors() {
     marker: token('--color-primary', '#1b4d89'),
     markerAlt: token('--color-tertiary', '#1f5f78'),
     user: token('--color-map-user', '#e0703a'),
+    practica: token('--color-map-practica', '#2a9d73'),
   }
 }
 
@@ -46,7 +57,7 @@ export async function createBrandMap(host: HTMLElement, options: MapOptions, isC
   el.className = 'brand-map'
   host.appendChild(el)
 
-  const map: LeafletMap = L.map(el, { minZoom: 3, maxZoom: 13, zoomSnap: 0.5, ...options })
+  const map: LeafletMap = L.map(el, { minZoom: 3, maxZoom: MAX_ZOOM, zoomSnap: 0.5, ...options })
   let removed = false
   const destroy = () => {
     if (removed) return
@@ -55,14 +66,23 @@ export async function createBrandMap(host: HTMLElement, options: MapOptions, isC
     el.remove()
   }
 
-  // Orden de capas: países (250) < nombres (300) < marcadores (overlayPane, 400).
+  // Orden de capas: países (250) < calles (260) < nombres (300) < marcadores (overlayPane, 400).
   map.createPane('base').style.zIndex = '250'
+  map.createPane('streets').style.zIndex = '260'
   const labelsPane = map.createPane('labels')
   labelsPane.style.zIndex = '300'
   labelsPane.style.pointerEvents = 'none'
 
   map.attributionControl.setPrefix(false)
   map.attributionControl.addAttribution('Límites: Natural Earth')
+
+  // Calles: solo al acercarse a nivel ciudad (en la vista de país, la silueta vectorial).
+  L.tileLayer(STREETS_URL, {
+    pane: 'streets',
+    minZoom: STREETS_MIN_ZOOM,
+    maxZoom: MAX_ZOOM,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(map)
   addCityLabels(L, map)
 
   // La geometría (~750 KB, ~200 KB gzip) va en un chunk aparte y se carga en
@@ -72,7 +92,10 @@ export async function createBrandMap(host: HTMLElement, options: MapOptions, isC
   return { L, map, destroy }
 }
 
-/** Rótulos de ciudades por niveles según el zoom (texto fijo de ./cities.ts). */
+/**
+ * Rótulos de ciudades por niveles según el zoom (texto fijo de ./cities.ts).
+ * Desde STREETS_MIN_ZOOM se ocultan: los tiles de calles traen sus propios nombres.
+ */
 function addCityLabels(L: typeof import('leaflet'), map: LeafletMap) {
   const tiers = { 1: L.layerGroup(), 2: L.layerGroup() }
   for (const city of MAP_CITIES) {
@@ -89,8 +112,9 @@ function addCityLabels(L: typeof import('leaflet'), map: LeafletMap) {
     const z = map.getZoom()
     for (const [tier, minZoom] of [[1, 5], [2, 7]] as const) {
       const group = tiers[tier]
-      if (z >= minZoom && !map.hasLayer(group)) group.addTo(map)
-      if (z < minZoom && map.hasLayer(group)) group.remove()
+      const visible = z >= minZoom && z < STREETS_MIN_ZOOM
+      if (visible && !map.hasLayer(group)) group.addTo(map)
+      if (!visible && map.hasLayer(group)) group.remove()
     }
   }
   map.on('zoomend', update)

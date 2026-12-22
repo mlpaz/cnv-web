@@ -84,7 +84,7 @@ export default function MobileMenuClient({ user }: Props) {
           <ul className="space-y-1">
             <li>
               <Link href="/" className={item} onClick={close}>
-                <Search size={20} aria-hidden className="text-tertiary" /> Buscar facilitadores
+                <Search size={20} aria-hidden className="text-tertiary" /> Buscar
               </Link>
             </li>
             {!user?.isFacilitator && (

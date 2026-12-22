@@ -104,6 +104,8 @@ model FacilitatorProfile {
   /// Link a la carpeta de Drive con materiales.
   materialsUrl  String?
   contactEmail  String?
+  /// Página web propia del facilitador.
+  website       String?
   instagram     String?
   facebook      String?
   youtube       String?
@@ -152,8 +154,12 @@ model Workshop {
   recurringEndTime   String?
   /// RECURRING: desde cuándo (opcional).
   recurringSince     DateTime?          @db.Date
+  /// Dónde se hace (actividades presenciales/híbridas; null en las virtuales).
   city               String?
   address            String?
+  province           String?
+  latitude           Float?
+  longitude          Float?
   price              String?
   signupUrl          String?
   isPublished        Boolean            @default(true)
@@ -163,6 +169,7 @@ model Workshop {
   sessions WorkshopSession[]
 
   @@index([profileId])
+  @@index([isPublished, province])
   @@map("workshops")
 }
 

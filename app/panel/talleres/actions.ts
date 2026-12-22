@@ -5,6 +5,7 @@ import { requireFacilitatorNoRedirect } from '@/lib/auth-helpers'
 import { fieldErrors, formToObject, workshopSchema, type FormState } from '@/lib/validation'
 import { getProfileByUserId } from '@/db/facilitators/repository'
 import { createWorkshop, deleteWorkshop, updateWorkshop } from '@/db/workshops/repository'
+import { checkCity } from '@/lib/places'
 
 /** Perfil del usuario logueado; todas las operaciones quedan acotadas a él. */
 async function currentProfile() {
@@ -31,6 +32,11 @@ export async function saveWorkshopAction(_prev: FormState, formData: FormData): 
   const raw = formToObject(formData)
   const parsed = workshopSchema.safeParse(raw)
   if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error), message: 'Revisá los campos marcados.' }
+
+  // La ciudad tiene que ser una localidad de la provincia (lista de Georef).
+  const cityCheck = await checkCity(parsed.data.data.province, parsed.data.data.city)
+  if (!cityCheck.ok) return { ok: false, errors: { [cityCheck.field]: cityCheck.message }, message: 'Revisá los campos marcados.' }
+  parsed.data.data.city = cityCheck.city
 
   const id = raw.id?.trim()
   if (id) {
