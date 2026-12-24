@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
-import { ExternalLink, FolderOpen, Globe, Mail, MapPin, Monitor } from 'lucide-react'
+import { BadgeCheck, ExternalLink, FolderOpen, Globe, Mail, MapPin, Monitor } from 'lucide-react'
 import PointsMapLazy from '@/components/PointsMapLazy'
 import type { MapPoint } from '@/components/PointsMap'
 import SocialIcon from '@/components/SocialIcon'
@@ -10,7 +10,7 @@ import { sortByNextOccurrence } from '@/lib/schedule'
 import FacilitatorAvatar from '@/components/FacilitatorAvatar'
 import { Badge, ButtonLink, EmptyState, Panel, SectionTitle } from '@/components/ui'
 import { getPublicProfileBySlug } from '@/db/facilitators/repository'
-import { ACTIVITY_KIND_LABELS, ACTIVITY_KIND_PLURAL, MODALITY_LABELS } from '@/lib/constants'
+import { ACTIVITY_KIND_LABELS, ACTIVITY_KIND_PLURAL, CERTIFICATION_LABELS, MODALITY_LABELS } from '@/lib/constants'
 
 export const dynamic = 'force-dynamic'
 
@@ -64,13 +64,17 @@ export default async function FacilitatorProfilePage({ params }: { params: Promi
               <span className="kicker mb-1">Facilitador/a de CNV</span>
               <h1 className="page-title">{profile.displayName}</h1>
               {profile.headline && <p className="page-lede mt-1">{profile.headline}</p>}
-              {place && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <Badge variant={profile.isCnvcCertified ? 'primary' : 'neutral'}>
+                  {profile.isCnvcCertified && <BadgeCheck size={12} aria-hidden />}
+                  {profile.isCnvcCertified ? CERTIFICATION_LABELS.certified : CERTIFICATION_LABELS.experience}
+                </Badge>
+                {place && (
                   <Badge>
                     <MapPin size={12} aria-hidden /> {place}
                   </Badge>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
 

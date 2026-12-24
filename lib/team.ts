@@ -16,6 +16,10 @@ export const TEAM: TeamMember[] = [
     photo: '/equipo/maxi.jpg',
     bio: 'Ex practicante y facilitador, con una necesidad de comunidad y propósito que esta web me ayuda a cumplir.',
   },
-  { name: 'Pablo', photo: null, bio: null },
+  {
+    name: 'Pablo',
+    photo: '/equipo/pablo.jpg',
+    bio: 'Facilito espacios vivenciales de CNV y Gestalt para pasar del juicio a la conexión real. Fotógrafo y promotor de redes comunitarias.',
+  },
   { name: 'León', photo: null, bio: null },
 ]

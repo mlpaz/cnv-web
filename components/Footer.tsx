@@ -45,9 +45,14 @@ export default function Footer() {
           </div>
         </div>
         <p className="mt-10 border-t border-white/15 pt-6 text-xs leading-relaxed text-white/65">
-          Aviso aclaratorio: {SITE_NAME} es una red comunitaria independiente creada para facilitar el encuentro y la
-          difusión de prácticas vinculadas a la Comunicación Noviolenta en el país, y no es un sitio oficial del Center for
-          Nonviolent Communication (CNVC). Los contenidos se basan en el trabajo del Dr. Marshall Rosenberg.
+          Aviso aclaratorio: {SITE_NAME} es una red independiente y colaborativa de personas interesadas en difundir la
+          Comunicación Noviolenta en Argentina; no es un sitio oficial del Centro de Comunicación Noviolenta (CNVC,{' '}
+          <a href="https://www.cnvc.org" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
+            cnvc.org
+          </a>
+          ) ni representa institucionalmente a dicha entidad. Los contenidos sobre CNV se basan en el trabajo del Dr.
+          Marshall Rosenberg. Cada facilitador/a listado informa de manera explícita si posee certificación vigente como
+          Formador/a del CNVC o si comparte desde su propia experiencia y formación.
         </p>
       </div>
     </footer>

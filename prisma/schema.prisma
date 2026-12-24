@@ -115,6 +115,8 @@ model FacilitatorProfile {
   longitude     Float?
   /// El facilitador puede ocultar su perfil sin perder los datos.
   isPublished   Boolean       @default(true)
+  /// true: Formador/a certificado/a por el CNVC. false: comparte desde su experiencia y formación.
+  isCnvcCertified Boolean     @default(false)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 

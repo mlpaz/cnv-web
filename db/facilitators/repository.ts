@@ -15,6 +15,7 @@ const CARD_SELECT = {
   displayName: true,
   headline: true,
   photoId: true,
+  isCnvcCertified: true,
   city: true,
   province: true,
   latitude: true,

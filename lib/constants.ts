@@ -51,6 +51,12 @@ export const ACTIVITY_KIND_PLURAL: Record<ActivityKind, string> = {
   PRACTICA: 'Prácticas',
 }
 
+/** Certificación CNVC del facilitador (campo isCnvcCertified). */
+export const CERTIFICATION_LABELS = {
+  certified: 'Formador/a certificado/a CNVC',
+  experience: 'Comparte desde su experiencia y formación',
+} as const
+
 /** Radios (km) que ofrece el filtro "cerca mío". */
 export const RADIUS_OPTIONS = [10, 25, 50, 100, 300] as const
 

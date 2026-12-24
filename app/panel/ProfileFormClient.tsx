@@ -22,6 +22,7 @@ export type ProfileFormData = {
   latitude: number | null
   longitude: number | null
   isPublished: boolean
+  isCnvcCertified: boolean
 }
 
 
@@ -41,6 +42,24 @@ export default function ProfileFormClient({ profile }: { profile: ProfileFormDat
             <Input id="contactEmail" name="contactEmail" type="email" defaultValue={profile.contactEmail ?? ''} />
           </Field>
         </div>
+        <fieldset className="mt-5">
+          <legend className="field-label">Certificación CNVC</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="check-pill">
+              <input type="radio" name="isCnvcCertified" value="true" defaultChecked={profile.isCnvcCertified} />
+              <span>
+                <strong>Soy Formador/a certificado/a</strong> por el Centro de Comunicación Noviolenta (CNVC)
+              </span>
+            </label>
+            <label className="check-pill">
+              <input type="radio" name="isCnvcCertified" value="false" defaultChecked={!profile.isCnvcCertified} />
+              <span>
+                <strong>Comparto la CNV</strong> desde mi propia experiencia y formación
+              </span>
+            </label>
+          </div>
+          <p className="field-hint">Se muestra en tu perfil público.</p>
+        </fieldset>
       </Panel>
 
       <Panel>

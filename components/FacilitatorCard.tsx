@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { MapPin, CalendarDays, Repeat } from 'lucide-react'
+import { BadgeCheck, MapPin, CalendarDays, Repeat } from 'lucide-react'
 import FacilitatorAvatar from '@/components/FacilitatorAvatar'
 import { Badge } from '@/components/ui'
 import { formatDistance } from '@/lib/geo'
@@ -28,6 +28,11 @@ export default function FacilitatorCard({ f }: { f: FacilitatorCardData }) {
       </div>
       {f.headline && <p className="line-clamp-2 text-[0.95rem] text-on-surface-variant">{f.headline}</p>}
       <div className="mt-auto flex flex-wrap gap-1.5">
+        {f.isCnvcCertified && (
+          <Badge variant="primary">
+            <BadgeCheck size={12} aria-hidden /> Certificado/a CNVC
+          </Badge>
+        )}
         {f.offersPresencial && <Badge variant="tertiary">Presencial</Badge>}
         {f.offersVirtual && <Badge variant="tertiary">Virtual</Badge>}
         {f.tallerCount > 0 && (

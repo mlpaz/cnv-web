@@ -108,6 +108,11 @@ export const profileSchema = z.object({
     .pipe(province.nullable()),
   latitude: coordinate(-90, 90),
   longitude: coordinate(-180, 180),
+  /** "true" = Formador/a certificado/a CNVC; cualquier otro valor = comparte desde su experiencia. */
+  isCnvcCertified: z
+    .string()
+    .optional()
+    .transform((v) => v === 'true'),
   isPublished: z
     .string()
     .optional()
